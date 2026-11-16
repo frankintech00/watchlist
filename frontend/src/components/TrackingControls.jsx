@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon'
 
 /**
- * TV: watching/watched. Films: want to watch/watched.
+ * TV: want to watch/watching/watched. Films: want to watch/watched.
  *
  *   status    'watching' | 'want_to_watch' | 'watched' | null (not tracked)
  *   onSet     (status) => Promise
@@ -10,7 +10,8 @@ import Icon from './Icon'
  */
 export function StatusControl({ status, onSet, onRemove, busy = false, mediaType = 'tv' }) {
   const options = [
-    { value: mediaType === 'movie' ? 'want_to_watch' : 'watching', label: mediaType === 'movie' ? 'Want to watch' : 'Watching', icon: mediaType === 'movie' ? 'bookmark' : 'play', on: 'bg-accent text-accent-ink border-accent' },
+    { value: 'want_to_watch', label: 'Want to watch', icon: 'bookmark', on: 'bg-accent text-accent-ink border-accent' },
+    ...(mediaType === 'tv' ? [{ value: 'watching', label: 'Watching', icon: 'play', on: 'bg-accent text-accent-ink border-accent' }] : []),
     { value: 'watched', label: 'Watched', icon: 'check', on: 'bg-seen text-ink border-seen' },
   ]
 

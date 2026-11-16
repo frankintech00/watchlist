@@ -3,7 +3,7 @@
 Script: tv_tracking.py
 Purpose:
     TV show tracking router for Watchlist application.
-    A tracked show is either 'watching' or 'watched'. Episode-level watch state
+    A tracked show is 'want_to_watch', 'watching' or 'watched'. Episode-level watch state
     drives that status automatically; it can also be set by hand.
     All endpoints are scoped by user_id.
 
@@ -21,7 +21,7 @@ from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import TrackedShow, TrackedEpisode, STATUS_WATCHING, STATUS_WATCHED
+from app.models import TrackedShow, TrackedEpisode, STATUS_WATCHING, STATUS_WATCHED, STATUS_WANT_TO_WATCH
 from app.tmdb_client import get_show, gather_safe, aired_episodes, show_progress
 
 
@@ -29,7 +29,7 @@ from app.tmdb_client import get_show, gather_safe, aired_episodes, show_progress
 
 class ShowTrackingUpdate(BaseModel):
     """Partial update. Creates the tracking record if the show is not tracked yet."""
-    status: Optional[Literal["watching", "watched"]] = None
+    status: Optional[Literal["want_to_watch", "watching", "watched"]] = None
     rating: Optional[int] = Field(default=None, ge=0, le=5)
     comment: Optional[str] = None
 
@@ -133,6 +133,9 @@ async def _sync_progress(db: Session, show: TrackedShow) -> dict:
     """
     db.flush()
     watched = _watched_pairs(db, show.user_id, show.tmdb_show_id)
+    if show.status == STATUS_WANT_TO_WATCH and watched:
+        # Starting a saved show still moves it to Watching if TMDB is unavailable.
+        show.status = STATUS_WATCHING
     try:
         detail = await get_show(show.tmdb_show_id)
     except HTTPException:
@@ -154,7 +157,7 @@ async def _sync_progress(db: Session, show: TrackedShow) -> dict:
 @router.get("/shows")
 async def get_tracked_shows(
     user_id: int,
-    status: Optional[Literal["watching", "watched"]] = None,
+    status: Optional[Literal["want_to_watch", "watching", "watched"]] = None,
     limit: Optional[int] = None,
     db: Session = Depends(get_db),
 ):

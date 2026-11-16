@@ -3,7 +3,7 @@
 Script: models.py
 Purpose:
     SQLAlchemy models for Watchlist database.
-    Films use 'want_to_watch' or 'watched'; TV uses 'watching' or 'watched'.
+    Films use 'want_to_watch' or 'watched'; TV also supports 'watching'.
     All tracking data is scoped per user via composite primary keys.
 
 Author: Frank Kelly
@@ -26,7 +26,8 @@ from app.database import Base
 
 STATUS_WATCHING = "watching"
 STATUS_WATCHED = "watched"
-VALID_STATUSES = (STATUS_WATCHING, STATUS_WATCHED)
+STATUS_WANT_TO_WATCH = "want_to_watch"
+VALID_STATUSES = (STATUS_WANT_TO_WATCH, STATUS_WATCHING, STATUS_WATCHED)
 
 
 # === MODELS ===

@@ -8,7 +8,7 @@ import { episodeCode, shortDate, year } from '../lib/format'
 
 const RECENT = 7   // large cards at the top of Watching
 
-/** TV — what you are watching and what you have watched. */
+/** TV — what you want to watch, are watching and have watched. */
 export default function TVHome() {
   const [shows, setShows] = useState(null)
   const [error, setError] = useState(null)
@@ -29,9 +29,10 @@ export default function TVHome() {
     )
   }, [])
 
-  const { watching, watched } = useMemo(() => {
+  const { wantToWatch, watching, watched } = useMemo(() => {
     const all = shows || []
     return {
+      wantToWatch: all.filter((s) => s.status === 'want_to_watch'),
       watching: all.filter((s) => s.status === 'watching'),
       watched: all.filter((s) => s.status === 'watched'),
     }
@@ -53,7 +54,7 @@ export default function TVHome() {
     return (
       <div className="pt-32">
         <EmptyState title="Nothing here yet">
-          Search for a show you are watching, or one you have finished, and it will appear here.
+          Search for a show you want to watch, are watching, or have finished, and it will appear here.
         </EmptyState>
       </div>
     )
@@ -92,6 +93,20 @@ export default function TVHome() {
             Nothing on the go. Tick an episode on any show and it will move back here.
           </p>
         )}
+
+        {/* ── Want to watch ── */}
+        <Carousel title="Want to watch" count={wantToWatch.length} expandable={wantToWatch.length > 8}>
+          {wantToWatch.map((show) => (
+            <PosterCard
+              key={show.id}
+              to={`/tv/${show.id}`}
+              title={show.name || 'Untitled'}
+              poster={show.poster_path}
+              subtitle={year(show.first_air_date)}
+              status="want_to_watch"
+            />
+          ))}
+        </Carousel>
 
         {/* ── Watched ── */}
         <Carousel title="Watched" count={watched.length} expandable={watched.length > 8}>

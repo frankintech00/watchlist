@@ -1,11 +1,12 @@
 # Watchlist
 
-A self-hosted app for keeping track of TV you are **watching**, films you **want to watch**, and what you have **watched**. TV and films are kept separate, every title has exactly one status, and it all runs from a single household server.
+A self-hosted app for keeping track of TV and films you **want to watch**, TV you are **watching**, and what you have **watched**. TV and films are kept separate, every title has exactly one status, and it all runs from a single household server.
 
 ## What it does
 
 ### TV
 
+- **Want to watch** — save shows for later from their detail page. They appear in a poster carousel below Watching, with the same bookmark marker and **See all** option as films. Choose **Watching** when you start, or tick an episode to update the status automatically. Switching status keeps your episode ticks, rating and note.
 - **Watching** — a carousel of large cards for the seven shows you updated most recently, each with its next episode and a one-tap "Watched S2 E4" button. Every show you are watching sits in a poster carousel underneath.
 - **Watched** — a carousel of everything you have finished. Shows that have aired new episodes since are flagged **New episodes**.
 - **Episode tracking** — tick individual episodes, a whole season, or the entire show. Status follows your ticks automatically:
@@ -145,7 +146,7 @@ watchlist/
 
 ### How it fits together
 
-- **One status per title.** Films use `want_to_watch` or `watched`; TV shows use `watching` or `watched`. Film tracking updates and status filters accept only the two film statuses. There are no separate watchlist or favourite flags.
+- **One status per title.** Films use `want_to_watch` or `watched`; TV shows use `want_to_watch`, `watching` or `watched`. Tracking updates and status filters accept the statuses for that media type. There are no separate watchlist or favourite flags. Saved TV shows stay in Want to watch when you browse your list or edit a rating or note; episode changes recalculate Watching/Watched.
 - **Metadata is not stored.** Titles, artwork and episode lists come from TMDB on demand. The backend caches TMDB responses in memory (stale copies are served instantly and refreshed in the background) and pre-loads every tracked title at startup, so list pages need a single request.
 - **Progress counts aired episodes only**, excluding specials, so a show can be completed while a future season is merely announced.
 - **The API keys stay on the server** — the browser only ever talks to `/api`.
@@ -161,7 +162,7 @@ watchlist/
 
 ## Upgrading from version 2
 
-Version 3 replaced *watched / to watch / favourites* with a single status. Films now use Want to watch / Watched, while TV retains Watching / Watched. The migration runs automatically on first start and is safe to re-run:
+Version 3 replaced *watched / to watch / favourites* with a single status. Films now use Want to watch / Watched; TV supports Want to watch / Watching / Watched. The migration runs automatically on first start and is safe to re-run:
 
 | Before | After |
 |---|---|
@@ -176,9 +177,11 @@ Episode ticks, ratings and notes are kept. The favourite and watchlist columns a
 
 The film status rename preserves each film's rating, note and timestamps. It does not change TV tracking or episode progress. Refresh open browser tabs after upgrading to load the new film controls.
 
+The TV Want to watch option needs no database migration. Existing shows keep their status and episode progress; move a show to Want to watch from its detail page. Rebuild both services and refresh open browser tabs to load the new TV controls and carousel.
+
 ## Notes
 
-- Backend regression tests, including ratings and film status migration (no external requests): `docker compose run --rm --no-deps -v ./backend/tests:/app/tests backend python -m unittest discover -s tests -v`.
+- Backend regression tests, including ratings, film status migration and TV status/episode transitions (no external requests): `docker compose run --rm --no-deps -v ./backend/tests:/app/tests backend python -m unittest discover -s tests -v`.
 - The additional `film_mdb_ratings` cache table is created automatically at startup; existing tracking data and OMDb cache entries are preserved.
 
 - `data/` is bind-mounted into the backend container and holds the database and avatar images. Back it up to back up everything.
