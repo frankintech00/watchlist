@@ -4,6 +4,12 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // Only apply hover: styles on devices that can really hover. On touch screens a
+  // tapped element otherwise keeps its hover look until you tap elsewhere, which
+  // made an unticked episode look half-ticked.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   theme: {
     extend: {
       colors: {
