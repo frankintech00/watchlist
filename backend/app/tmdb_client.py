@@ -213,8 +213,15 @@ def show_progress(show: Optional[dict], watched: set) -> dict:
     aired_per_season: dict = {}
     for season, _ in aired:
         aired_per_season[season] = aired_per_season.get(season, 0) + 1
+    # Episodes can be ticked before they air (whole series often drop at once).
+    # Those don't count towards progress until they air, or a season with an
+    # unaired episode ticked and an aired one unticked would look complete.
+    last = show.get("last_episode_to_air") or {}
+    last_season, last_episode = last["season_number"], last["episode_number"]
     watched_per_season: dict = {}
-    for season, _ in watched:
+    for season, episode in watched:
+        if season > last_season or (season == last_season and episode > last_episode):
+            continue
         watched_per_season[season] = watched_per_season.get(season, 0) + 1
 
     watched_count = sum(

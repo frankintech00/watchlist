@@ -49,9 +49,9 @@ export default function SeasonList({ showId, seasons, watched, perSeason, openSe
       {regular.map((season) => {
         const number = season.season_number
         const isOpen = open === number
-        const stats = perSeason[number] || { aired: 0, watched: 0 }
+        const stats = perSeason[number] || { aired: 0, watched: 0, ticked: 0 }
         const total = season.episode_count || 0
-        const seen = Math.min(stats.watched, total || stats.watched)
+        const seen = Math.min(stats.ticked, total || stats.ticked)
         const complete = stats.aired > 0 && stats.watched >= stats.aired
         const episodes = data[number]
 
@@ -136,30 +136,26 @@ function EpisodeRow({ episode, watched, onToggle }) {
   const aired = episode.air_date && episode.air_date <= today()
   const hasMore = episode.overview || episode.director || episode.guest_stars?.length > 0
   const still = img(episode.still_path, 'w185')
-  // Episodes that have not aired yet cannot be ticked; show that plainly rather
-  // than as a faded checkbox that looks like it should work.
-  const locked = !aired && !watched
-  const lockedTitle = episode.air_date ? `Airs ${shortDate(episode.air_date)}, so you can tick it after that` : 'Air date not announced yet'
+  // Unaired episodes can still be ticked (whole series often drop at once even
+  // though TMDB lists weekly TV dates). The dashed ring just marks them as upcoming.
+  const upcoming = !aired && !watched
 
   return (
     <li className={`flex items-start gap-3 p-3 sm:px-4 transition-colors ${watched ? 'bg-ink/40' : ''}`}>
       <button
         type="button"
         onClick={() => onToggle(!watched)}
-        disabled={locked}
         role="checkbox"
         aria-checked={watched}
-        aria-label={locked ? `Episode ${episode.episode_number} has not aired yet` : `${watched ? 'Unmark' : 'Mark'} episode ${episode.episode_number} as watched`}
-        title={locked ? lockedTitle : undefined}
+        aria-label={`${watched ? 'Unmark' : 'Mark'} episode ${episode.episode_number} as watched`}
+        title={upcoming ? (episode.air_date ? `Airs ${shortDate(episode.air_date)}, but you can tick it already` : 'Air date not announced yet') : undefined}
         className={`mt-0.5 flex-shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center transition-colors duration-150 touch-manipulation select-none ${
           watched
             ? 'bg-seen border-seen text-ink'
-            : locked
-              ? 'border-dashed border-line text-dim cursor-not-allowed'
-              : 'border-dim text-transparent hover:border-seen hover:text-seen/60'
+            : `${upcoming ? 'border-dashed' : ''} border-dim text-transparent hover:border-seen hover:text-seen/60`
         }`}
       >
-        <Icon name={locked ? 'clock' : 'check'} className="w-3.5 h-3.5" strokeWidth={locked ? 2.5 : 3.5} />
+        <Icon name="check" className="w-3.5 h-3.5" strokeWidth={3.5} />
       </button>
 
       {still && (

@@ -30,21 +30,26 @@ export function airedEpisodes(show) {
 
 /**
  * watched: Set of episodeKey() strings.
- * Returns { aired, watched, next, perSeason: { [season]: { aired, watched } } }.
+ * Returns { aired, watched, next, perSeason: { [season]: { aired, watched, ticked } } }.
+ *   watched — ticked episodes that have aired (drives progress / next up)
+ *   ticked  — every ticked episode, including ones ticked before they aired
  */
 export function showProgress(show, watched) {
   const aired = airedEpisodes(show)
+  const last = show?.last_episode_to_air
+  const hasAired = (season, episode) =>
+    !!last?.season_number &&
+    (season < last.season_number || (season === last.season_number && episode <= last.episode_number))
   const perSeason = {}
+  const entry = (season) => (perSeason[season] ??= { aired: 0, watched: 0, ticked: 0 })
 
-  for (const { season_number } of aired) {
-    perSeason[season_number] ??= { aired: 0, watched: 0 }
-    perSeason[season_number].aired += 1
-  }
+  for (const { season_number } of aired) entry(season_number).aired += 1
   for (const key of watched) {
-    const season = Number(key.split('-')[0])
+    const [season, episode] = key.split('-').map(Number)
     if (season > 0) {
-      perSeason[season] ??= { aired: 0, watched: 0 }
-      perSeason[season].watched += 1
+      entry(season).ticked += 1
+      // Ticked ahead of airing: shown as ticked, but not counted as progress yet
+      if (hasAired(season, episode)) entry(season).watched += 1
     }
   }
 
